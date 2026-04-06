@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>AURORA FINAL FIXED</title>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        :root { --text: #2c3e50; }
+        body {
+            margin: 0; padding: 0; font-family: sans-serif;
+            display: flex; justify-content: center; align-items: center;
+            height: 100vh; overflow: hidden;
+            background: linear-gradient(-45deg, #ff9a9e, #fad0c4, #b8f2e6, #d5e1f9);
+            background-size: 400% 400%; animation: aurora 15s ease infinite;
+        }
+        @keyframes aurora { 0% {background-position:0% 50%} 50% {background-position:100% 50%} 100% {background-position:0% 50%} }
+
+        .container {
+            width: 90%; max-width: 360px;
+            background: rgba(255, 255, 255, 0.3);
+            backdrop-filter: blur(15px); border-radius: 40px;
+            padding: 30px; text-align: center;
+            border: 2px solid rgba(255,255,255,0.4);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            position: relative; z-index: 10;
+        }
+
+        .screen { display: none; }
+        .active-scr { display: block; }
+
+        h1 { font-size: 2rem; margin-bottom: 20px; color: #4a4e69; }
+
+        /* PRZYCISKI - Zwiększona strefa kliku */
+        .btn {
+            display: block; width: 100%; padding: 18px; margin: 10px 0;
+            border-radius: 50px; border: none; font-weight: bold;
+            cursor: pointer; font-size: 1rem; transition: 0.2s;
+            position: relative; z-index: 20; /* Wyżej niż tło */
+        }
+        .btn-menu { background: white; color: #4a4e69; box-shadow: 0 4px 10px rgba(0,0,0,0.05); }
+        .btn-menu:hover { background: #f0f0f0; transform: scale(1.02); }
+
+        .display {
+            background: rgba(255,255,255,0.5); border-radius: 20px;
+            font-size: 3rem; font-weight: bold; padding: 15px; margin-bottom: 15px;
+        }
+
+        .numpad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 15px; }
+        .n-btn {
+            background: rgba(255,255,255,0.6); border: none; padding: 15px;
+            border-radius: 15px; font-weight: bold; cursor: pointer; font-size: 1.2rem;
+        }
+        .n-btn:active { background: white; }
+
+        .btn-check { background: #a8e6cf; color: #2c3e50; font-size: 1.1rem; }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div id="m-scr" class="screen active-scr">
+            <h1>Tryb Gry</h1>
+            <p>Kliknij lub naciśnij 1, 2 lub 3</p>
+            <button class="btn btn-menu" onclick="st('∞')">1. ŁATWY (∞)</button>
+            <button class="btn btn-menu" onclick="st(10)">2. ŚREDNI (10)</button>
+            <button class="btn btn-menu" onclick="st(3)" style="background:#ffb3ba">3. HARDCORE (3)</button>
+        </div>
+
+        <div id="g-scr" class="screen">
+            <div id="info" style="font-weight:bold; margin-bottom:10px;">PRÓBY: 10</div>
+            <div class="display" id="disp">0</div>
+            
+            <div class="numpad">
+                <button class="n-btn" onclick="addN(1)">1</button>
+                <button class="n-btn" onclick="addN(2)">2</button>
+                <button class="n-btn" onclick="addN(3)">3</button>
+                <button class="n-btn" onclick="addN(4)">4</button>
+                <button class="n-btn" onclick="addN(5)">5</button>
+                <button class="n-btn" onclick="addN(6)">6</button>
+                <button class="n-btn" onclick="addN(7)">7</button>
+                <button class="n-btn" onclick="addN(8)">8</button>
+                <button class="n-btn" onclick="addN(9)">9</button>
+                <button class="n-btn" onclick="clr()" style="background:#ffb3ba">C</button>
+                <button class="n-btn" onclick="addN(0)">0</button>
+                <button class="n-btn" onclick="back()">←</button>
+            </div>
+
+            <button class="btn btn-check" onclick="ck()">SPRAWDŹ!</button>
+            <div id="msg" style="margin-top:10px; font-weight:bold;">Zgadnij 0-100</div>
+        </div>
+    </div>
+
+<script>
+    var target, tries, mode, current = "";
+
+    function st(p) {
+        target = Math.floor(Math.random() * 101);
+        mode = p;
+        tries = (p === '∞') ? Infinity : parseInt(p);
+        document.getElementById('info').innerText = "PRÓBY: " + (p === '∞' ? "∞" : tries);
+        document.getElementById('m-scr').classList.remove('active-scr');
+        document.getElementById('g-scr').classList.add('active-scr');
+    }
+
+    function addN(n) {
+        if (current === "0") current = "";
+        if (parseInt(current + n) <= 100) {
+            current += n;
+            document.getElementById('disp').innerText = current;
+        }
+    }
+
+    function clr() { current = ""; document.getElementById('disp').innerText = "0"; }
+    function back() { current = current.slice(0, -1); document.getElementById('disp').innerText = current || "0"; }
+
+    function ck() {
+        var v = parseInt(current);
+        var msg = document.getElementById('msg');
+        if (isNaN(v)) return;
+
+        if (v === target) {
+            msg.innerText = "WYGRANA!";
+            confetti();
+            setTimeout(() => location.reload(), 3000);
+        } else {
+            if (mode !== '∞') {
+                tries--;
+                document.getElementById('info').innerText = "PRÓBY: " + tries;
+            }
+            if (tries <= 0 && mode !== '∞') {
+                msg.innerText = "PRZEGRANA! KOD: " + target;
+                setTimeout(() => location.reload(), 3000);
+            } else {
+                msg.innerText = v < target ? "WIĘCEJ ↑" : "MNIEJ ↓";
+            }
+        }
+        clr();
+    }
+
+    // OBSŁUGA KLAWIATURY 60%
+    document.addEventListener('keydown', function(e) {
+        const isMenu = document.getElementById('m-scr').classList.contains('active-scr');
+        if (isMenu) {
+            if (e.key === '1') st('∞');
+            if (e.key === '2') st(10);
+            if (e.key === '3') st(3);
+        } else {
+            if (e.key >= '0' && e.key <= '9') addN(e.key);
+            if (e.key === 'Backspace') back();
+            if (e.key === 'Enter') ck();
+            if (e.key === 'Escape') location.reload();
+        }
+    });
+</script>
+</body>
+</html>
